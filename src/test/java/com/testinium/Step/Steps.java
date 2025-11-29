@@ -467,8 +467,7 @@ public class Steps extends BaseTest {
 
         FluentWait<WebDriver> fluentWait = new FluentWait<WebDriver>(driver);
         fluentWait.withTimeout(Duration.ofSeconds(timeout))
-                .pollingEvery(Duration.ofMillis(pollingEveryValue))
-                .ignoring(NoSuchElementException.class);
+                .pollingEvery(Duration.ofMillis(pollingEveryValue));
         return fluentWait;
     }
 
