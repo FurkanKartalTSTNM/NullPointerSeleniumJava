@@ -411,23 +411,17 @@ public class Steps extends BaseTest {
     }
 
     public void clickElement(String key) {
-        WebElement element = driver.findElement(getBy(key));
+        By locator = getBy(key);
+
         waitForPageToLoad();
-        checkElementVisible2(getBy(key), 30);
-        waitElement(key);
-        wait.until(ExpectedConditions.elementToBeClickable(element));
-        List<WebElement> elements = findElements(key);
+        checkElementVisible2(locator, 30);   // burada assert ile Failure üretebilirsin
 
-        if (elements.size() == 0) {
+        // elementToBeClickable'ı locator ile kullan:
+        WebDriverWait wait = new WebDriverWait(driver, 30);
+        WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        element.click();
 
-            logger.info(key + " Element Not Exist or Not Working ");
-
-        }
-        if (elements.size() > 0) {
-
-            clickElement(findElement(key));
-            logger.info("Clicked to the  " + key + "  element.");;
-        }
+        logger.info(key+" clicked in "+ locator);
     }
 
     public void waitElement(String key) {
@@ -467,7 +461,8 @@ public class Steps extends BaseTest {
 
         FluentWait<WebDriver> fluentWait = new FluentWait<WebDriver>(driver);
         fluentWait.withTimeout(Duration.ofSeconds(timeout))
-                .pollingEvery(Duration.ofMillis(pollingEveryValue));
+                .pollingEvery(Duration.ofMillis(pollingEveryValue))
+                .ignoring(NoSuchElementException.class);
         return fluentWait;
     }
 
