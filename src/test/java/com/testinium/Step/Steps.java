@@ -414,7 +414,7 @@ public class Steps extends BaseTest {
         By locator = getBy(key);
 
         waitForPageToLoad();
-        checkElementVisible2(locator, 30);   // burada assert ile Failure üretebilirsin
+        checkElementVisible2(locator, 10);   // burada assert ile Failure üretebilirsin
 
         // elementToBeClickable'ı locator ile kullan:
         WebDriverWait wait = new WebDriverWait(driver, 30);
