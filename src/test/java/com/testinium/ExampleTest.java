@@ -10,7 +10,7 @@ Steps steps = new Steps();
 @Test
 public void deneme(){
     steps.goToPage("https://www.amazon.com.tr/");
-    steps.clickElement();
+    steps.clickElement("deneme");
     steps.waitSeconds(2);
 }
 @Test
