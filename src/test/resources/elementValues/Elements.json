@@ -38,5 +38,10 @@
     "key": "random",
     "value": "//a[1]",
     "type": "xpath"
+  },
+  {
+        "key": "deneme",
+        "value": "//a[1]\"))",
+        "type": "xpath"
   }
 ]

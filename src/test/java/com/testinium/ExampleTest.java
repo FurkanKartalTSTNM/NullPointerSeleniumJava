@@ -8,6 +8,12 @@ public class ExampleTest extends BaseTest {
 Steps steps = new Steps();
 
 @Test
+public void deneme(){
+    steps.goToPage("https://www.amazon.com.tr/");
+    steps.clickElement();
+    steps.waitSeconds(2);
+}
+@Test
 public void exampleTest() {
     steps.goToPage("https://www.amazon.com.tr/");
     driver.findElement(By.xpath("//a[1]")).click();
