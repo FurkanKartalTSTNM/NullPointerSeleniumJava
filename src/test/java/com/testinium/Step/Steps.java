@@ -1,10 +1,11 @@
-package com.testinium;
+package com.testinium.Step;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.lang.reflect.Type;
 import java.sql.*;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,11 +15,14 @@ import java.util.concurrent.TimeUnit;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
+import com.testinium.base.BaseTest;
 import com.testinium.model.ElementInfo;
 import org.apache.log4j.Logger;
 import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.FluentWait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The type Steps.
  */
-public class Steps {
+
+public class Steps extends BaseTest {
 
     /**
      * The Web driver.
@@ -68,6 +73,8 @@ public class Steps {
     Statement statement = null;
     private final int timeOut = 30;
     private final int sleepTime = 150;
+
+    long pollingEveryValue;
     /**
      * The constant DEFAULT_MAX_ITERATION_COUNT.
      */
@@ -90,6 +97,8 @@ public class Steps {
      * The Users.
      */
     Map<String, String> users = new HashMap<>();
+
+    WebDriverWait wait = new WebDriverWait(driver, 10);
 
     /**
      * Instantiates a new Steps.
@@ -119,12 +128,11 @@ public class Steps {
      * @return the web element
      */
     WebElement findElement(String key) {
-        ElementInfo elementInfo = findElementInfoByKey(key);
-        By infoParam = getElementInfoToBy(elementInfo);
-        WebDriverWait webDriverWait = new WebDriverWait(webDriver, 60);
+        By infoParam = getElementInfoToBy(findElementInfoByKey(key));
+        WebDriverWait webDriverWait = new WebDriverWait(driver, 60);
         WebElement webElement = webDriverWait
                 .until(ExpectedConditions.presenceOfElementLocated(infoParam));
-        ((JavascriptExecutor) webDriver).executeScript(
+        ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].scrollIntoView({behavior: 'smooth', block: 'center', inline: 'center'})",
                 webElement);
         return webElement;
@@ -346,6 +354,8 @@ public class Steps {
 
     public void goToPage(String uri) {
         webDriver.get(uri);
+        waitForPageToLoad();
+
     }
 
     /**
@@ -384,11 +394,90 @@ public class Steps {
      *
      * @param key the key
      */
+
+    public void sendKeys(String key, String text){
+        waitForPageToLoad();
+        checkElementVisible2(getBy(key), 30);
+        waitElement(key);
+        clearAndSendKey(text,key);
+        logger.info(text+" written to "+key);
+    }
+
+    protected void clearAndSendKey(String text, String key) {
+        WebElement webElement = driver.findElement(getBy(key));
+        wait.until(ExpectedConditions.presenceOfElementLocated(getBy(key)));
+        webElement.clear();
+        webElement.sendKeys(text);
+    }
+
     public void clickElement(String key) {
-        if (!key.isEmpty()) {
-            hoverElement(findElement(key));
-            clickElement(findElement(key));
+        WebElement element = driver.findElement(getBy(key));
+        waitForPageToLoad();
+        checkElementVisible2(getBy(key), 30);
+        waitElement(key);
+        wait.until(ExpectedConditions.elementToBeClickable(element));
+        List<WebElement> elements = findElements(key);
+
+        if (elements.size() == 0) {
+
+            logger.info(key + " Element Not Exist or Not Working ");
+
         }
+        if (elements.size() > 0) {
+
+            clickElement(findElement(key));
+            logger.info("Clicked to the  " + key + "  element.");;
+        }
+    }
+
+    public void waitElement(String key) {
+        try {
+            By byElement = getBy(key);
+            wait.until(ExpectedConditions.presenceOfElementLocated(byElement));
+        } catch (TimeoutException t) {
+            return;
+        }
+    }
+
+    public By getBy(String key){
+
+        By by = getElementInfoToBy(findElementInfoByKey(key));
+        logger.info(key + " elementi " + by.toString() + " by değerine sahip");
+        return by;
+    }
+
+    public void checkElementVisible2(By by, long timeout) {
+
+        assertTrue(isElementVisible(by, timeout), by.toString() + " elementi görüntülenemedi.");
+    }
+
+    public boolean isElementVisible(By by, long timeout){
+
+        try {
+            setFluentWait(timeout).until(ExpectedConditions.visibilityOfElementLocated(by));
+            logger.info("true");
+            return true;
+        } catch (Exception e) {
+            logger.info("false" + " " + e.getMessage());
+            return false;
+        }
+    }
+
+    public FluentWait<WebDriver> setFluentWait(long timeout){
+
+        FluentWait<WebDriver> fluentWait = new FluentWait<WebDriver>(driver);
+        fluentWait.withTimeout(Duration.ofSeconds(timeout))
+                .pollingEvery(Duration.ofMillis(pollingEveryValue))
+                .ignoring(NoSuchElementException.class);
+        return fluentWait;
+    }
+
+    public void waitForPageToLoad() {
+        ExpectedCondition<Boolean> pageLoadCondition = driver ->
+                ((JavascriptExecutor) driver).executeScript("return document.readyState").equals("complete");
+
+        WebDriverWait wait = new WebDriverWait(driver, 120);
+        wait.until(pageLoadCondition);
     }
 
     /**

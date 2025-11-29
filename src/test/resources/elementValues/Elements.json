@@ -1,47 +1,32 @@
 [
   {
-    "key": "clickme",
-    "value": "//button[text()=\"Click Me\"]",
+    "key": "mainPage",
+    "value": "nav-logo-sprites",
+    "type": "id"
+  },
+  {
+    "key": "searchBox",
+    "value": "//input[@id='twotabsearchtextbox']",
     "type": "xpath"
   },
   {
-    "key": "dynamicClickMessage",
-    "value": "dynamicClickMessage",
+    "key": "aramaButonu",
+    "value": "nav-search-submit-button",
     "type": "id"
   },
   {
-    "key": "sampleHeading",
-    "value": "sampleHeading",
-    "type": "id"
-  },
-  {
-    "key": "cookieBoxSaveButton",
-    "value": "CookieBoxSaveButton",
-    "type": "id"
-  },
-  {
-    "key": "btnLogin",
-    "value": "//*[@id=\"menu-1-2a25837\"]/li[2]/a",
+    "key": "usernameTestinium",
+    "value": "//input[@id='login-email-input']",
     "type": "xpath"
   },
   {
-    "key": "txtEmail",
-    "value": "email",
-    "type": "id"
-  },
-  {
-    "key": "txtPassword",
-    "value": "password",
-    "type": "id"
-  },
-  {
-    "key": "random",
-    "value": "//a[1]",
+    "key": "passwordTestinium",
+    "value": "//input[@id='login-password-input']",
     "type": "xpath"
   },
   {
-    "key": "deneme",
-    "value": "//a[1]\"))",
-    "type": "xpath"
+    "key": "loginTestinium",
+    "value": "login-submit-button",
+    "type": "id"
   }
 ]
